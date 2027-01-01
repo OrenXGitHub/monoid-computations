@@ -5,9 +5,10 @@
 This repository contains reproducible Python calculations accompanying Oren
 Ben-Bassat's paper *On a conjecture of Fiedorowicz*. The paper proves that
 every finite simply connected CW complex is homotopy equivalent to the
-classifying space of a finite aperiodic monoid. The programs here construct
-the explicit monoids used in the examples and check their finite algebraic and
-homological data.
+classifying space of a finite monoid that is both aperiodic and von Neumann
+regular. The programs construct explicit examples and check their algebraic
+and homological properties, including the integral Hochschild homology
+calculation in Example 8.7 of the revised paper.
 
 ## The construction implemented here
 
@@ -148,6 +149,39 @@ a question about Grothendieck's *Les Dérivateurs* posed within the Open Maths
 project. Oren Ben-Bassat took no part in posing that question or in finding
 the argument.
 
+## The rank-16 algebra for `CP^2`
+
+Example 8.7 uses the 23-element monoid `M` from the first Hexagon preprint.
+Let `x00` be the pair of constant maps with value zero and put `p = 1 - x00`.
+The integral algebra `D = p Z[M] p` is free of rank 16 as an abelian group.
+In the notation `[u] = p u p`, the product is
+
+```text
+[u][v] = [uv] - [u x00 v].
+```
+
+OpenAI Codex (GPT-6) wrote [`verify_rank16.py`](verify_rank16.py) for this
+example. The script constructs the monoid from the pairs of maps in the
+paper. It checks the four layers of the monoid, the basis
+of `D`, and all 256 basis products in the integral monoid algebra. It then
+forms the first two differentials of the unnormalized Hochschild complex
+and checks that their composite is zero.
+
+The computation uses integer column operations. Each new pivot is a unit
+and its column vanishes in the earlier pivot rows. The pivot columns
+therefore have a minor of determinant one. All remaining columns reduce to
+zero, so both images are direct summands. The ranks of the differentials
+are 12 and 243. Thus the homology in degrees zero and one is free abelian
+of ranks `16 - 12 = 4` and `256 - 12 - 243 = 1`, respectively.
+
+```text
+HH_0(D/Z) = Z^4
+HH_1(D/Z) = Z
+```
+
+The script checks these two degrees. The paper proves the formula in all
+positive degrees using the free loop space of `CP^2`.
+
 ## Files
 
 - `cofiber_monoids.py` implements `M(Y,f)`, verifies the explicit simplicial
@@ -161,8 +195,10 @@ the argument.
   `annulus_cp2.py` and the integral Euler-cocycle calculation.
 - `ANNULUS_CP2_PROOF.md` gives the categorical and topological proof that
   those checks imply `B M122 ~= CP^2`.
+- [`verify_rank16.py`](verify_rank16.py) verifies the integral calculation in
+  Example 8.7 using only the Python standard library.
 - `check_cp2_corners.py` checks left- and right-collapsing idempotent criteria
-  and proper idempotent corners of the 122- and 1795-element models. It emits
+  and proper local monoids of the 122- and 1795-element models. It emits
   a machine-readable JSON report.
 - `aperiodic_minimality_census.py` reads the GAP Smallsemi census through
   order six and checks the lower bound for a monoid modeling
@@ -174,7 +210,7 @@ bounds. The general mapping-cone theorem is proved in the paper.
 ## Requirements
 
 - Python 3.10 or newer
-- NumPy 1.24 or newer
+- NumPy 1.24 or newer for the mapping-cone, annulus and local monoid checks
 - For `aperiodic_minimality_census.py` only: the data files from the GAP
   Smallsemi package
 
@@ -195,8 +231,26 @@ On Windows, replace the activation command by:
 
 ## Run the checks
 
-The cohomology and corner calculations are substantially heavier than the
-exact Hopf-sphere and annulus verifications.
+### The rank-16 algebra in Example 8.7
+
+Run this check directly with Python 3.10 or newer. It requires no packages,
+input files, or network access.
+
+```bash
+python3 verify_rank16.py
+```
+
+Expected output
+
+```text
+Monoid order 23, four layers verified, algebra rank 16
+b1 rank 12, b2 rank 243, all nonzero Smith invariants equal 1
+All 103 deferred columns of b2 reduce to zero on the second pass.
+HH_0(D/Z) = Z^4, HH_1(D/Z) = Z
+```
+
+The program first sets aside nonzero columns with no unit entry. After it
+has found all 243 pivots of `b2`, it reduces those 103 columns again.
 
 ### Mapping-cone examples and the 1795-element `CP^2` model
 
@@ -231,7 +285,7 @@ degree four. This agrees with `CP^2` but is not, by itself, a proof of the
 homotopy equivalence; the proof is the circle-fibration and cofiber argument
 above.
 
-### Idempotent-corner checks
+### Local monoids
 
 ```bash
 python check_cp2_corners.py > corner-report.json
@@ -239,7 +293,7 @@ python check_cp2_corners.py > corner-report.json
 
 A successful run exits without an assertion failure. The JSON report records
 that neither explicit `CP^2` model has a left- or right-collapsing proper
-idempotent and that the tested proper corners do not retain the `CP^2`
+idempotent and that the proper local monoids tested do not retain the `CP^2`
 cohomology signature.
 
 ### Small-monoid census
@@ -268,8 +322,7 @@ Thus none of these monoids has the second homology required by
 
 ## Quick check
 
-Without running the expensive calculations, check the syntax of all five
-programs with
+Check the syntax of all six Python programs with
 
 ```bash
 python -m py_compile *.py
