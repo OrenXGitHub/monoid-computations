@@ -130,9 +130,23 @@ identification of the framed endomorphism monoid with the table in
 explicit integral generator cycle.
 
 The separate script `annulus_cp2.py` computes cohomology rings over `F_2`,
-`F_3`, `F_5`, and `F_7`. Those computations are independent diagnostics, not
-the proof of the displayed homotopy equivalence. No minimality is claimed: the
-smallest possible order of a finite monoid `M` with `BM ~= CP^2` is open.
+`F_3`, `F_5`, and `F_7`. These computations provide independent checks of
+the cohomology rings. The homotopy equivalence follows from the geometric
+argument above.
+
+## Subsequent work
+
+Two preprints on Hexagon responded to the first arXiv version of the
+accompanying paper. [Proposition 5.3 of the first preprint](https://hexagonmath.org/2611.01042v1)
+constructs a 23-element aperiodic monoid whose classifying space is homotopy
+equivalent to `CP^2`. [Theorem 1.1 of the second preprint](https://hexagonmath.org/2611.01426v4)
+shows that 23 is the minimum order among all finite monoids with this property.
+
+Section 6 of the first preprint also records how the argument for Theorem D
+of the revised paper was found. OpenAI's GPT-6 Astra found it in response to
+a question about Grothendieck's *Les Dérivateurs* posed within the Open Maths
+project. Oren Ben-Bassat took no part in posing that question or in finding
+the argument.
 
 ## Files
 
@@ -265,7 +279,7 @@ python -m py_compile *.py
 
 If you use these programs, please cite the accompanying paper:
 
-> Oren Ben-Bassat, [*On a conjecture of Fiedorowicz*](https://arxiv.org/abs/2610.38760), arXiv:2610.38760.
+> Oren Ben-Bassat, *On a conjecture of Fiedorowicz*, [arXiv:2610.38760](https://arxiv.org/abs/2610.38760).
 
 ## License
 
